@@ -456,8 +456,6 @@ You created a Load Balancer, but AWS created it as a Private (Internal) Load Bal
 
 # Type 3: Ingress
 
-[Image of Ingress Controller diagram]
-
 Yes, there are two main ways to do Ingress on AWS, and we will learn both.
 
 ### 1. Nginx Ingress Controller (The Universal Way)
@@ -650,3 +648,81 @@ For this to work, your DNS provider (GoDaddy, AWS Route53, Cloudflare, etc.) mus
 - `www.<your-domain>.com` -\> **A Record** -\> `[Ingress Public IP]`
 
 <!-- end list -->
+
+---
+
+# The "Price Menu" (What you are paying right now)
+
+- **Load Balancers:** You likely have 3 of them running. (~$0.025/hr each = **$0.075/hr**)
+- **EC2 Nodes:** You have 2 `t3.small` instances. (~$0.04/hr total)
+- **EKS Control Plane:** This is the hidden cost. Just having a cluster exists costs **$0.10/hr** (approx $72/month).
+- **NAT Gateway:** If your cluster created a private subnet, this costs **$0.045/hr**.
+
+---
+
+## Option 1: "I'm coming back in a few hours" (The Pause)
+
+If you are just grabbing dinner and coming back, you want to delete the expensive Load Balancers but keep the cluster alive so you don't have to wait 20 minutes to rebuild it.
+
+### Step 1: Delete the Load Balancers (Crucial)
+
+Run this immediately. This deletes the AWS ELBs (the $0.075/hr cost).
+
+```bash
+kubectl delete service --all -n <namespace>
+```
+
+### Step 2: Scale Nodes to Zero (Optional)
+
+To save the EC2 cost ($0.04/hr), you can tell the Auto Scaling Group to shrink to 0.
+
+**Warning:** Do NOT stop them in the EC2 Console. If you click "Stop" in the console, the Auto Scaling Group sees a "dead" node and immediately launches a new one to replace it. You will fight a losing battle.
+
+Use this command instead:
+
+```bash
+eksctl scale nodegroup --cluster <cluster-name> --name <node-group-name> --nodes 0 --nodes-min 0
+```
+
+_(Replace `<node-group-name>` with the specific name if it's different, e.g., standard-workers)._
+
+---
+
+## Option 2: "I'm done for the day" (The Nuke)
+
+If you are finished until tomorrow, delete everything.
+
+**Why?** The EKS Control Plane costs **$2.40/day** even if you have 0 nodes running. It is cheaper to delete and recreate it tomorrow.
+
+### Step 1: The Master Delete Command
+
+This one command deletes the Services, the EC2 nodes, the VPC, and the Control Plane.
+
+```bash
+eksctl delete cluster --name <cluster-name>
+```
+
+### Step 2: Verify
+
+Go to the **AWS Console -\> CloudFormation**.
+Watch the stack `eksctl-<cluster-name>-cluster` status.
+Once it says **DELETE_COMPLETE** (or disappears), you are 100% safe from costs.
+
+---
+
+## Summary Recommendation
+
+Since you are learning: **Use Option 2.**
+It is good practice to tear down and rebuild clusters. It reinforces the "Infrastructure as Code" mindset—your cluster should be disposable, not a pet you have to keep alive.
+
+**Action:** Run the delete command now. When you return, run your create command again, and you'll be back in business in \~15 minutes:
+
+```bash
+eksctl delete cluster --name <cluster-name>
+```
+
+**To Restore (When you return):**
+
+```bash
+eksctl create cluster --name <cluster-name> --node-type t3.small --nodes 2 --nodes-min 2 --nodes-max 3 --managed
+```
