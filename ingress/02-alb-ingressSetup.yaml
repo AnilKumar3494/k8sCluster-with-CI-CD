@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-alb-ingress
+  namespace: prod-apps
+  annotations:
+    # 1. Tell K8s to use the AWS Controller
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    
+    # 2. Use "IP Mode" (Direct to Pods) - Fastest performance
+    alb.ingress.kubernetes.io/target-type: ip
+    
+    # 3. Health Check Settings (Optional but good for stability)
+    alb.ingress.kubernetes.io/healthcheck-path: /
+    
+spec:
+  ingressClassName: alb   # <--- Triggers the Controller!
+  rules:
+    - http:
+        paths:
+          # Path for Portfolio
+          - path: /portfolio
+            pathType: Prefix
+            backend:
+              service:
+                name: ak-portfolio-svc
+                port:
+                  number: 80
+          # Path for Raindrops
+          - path: /raindrops
+            pathType: Prefix
+            backend:
+              service:
+                name: raindrops-svc
+                port:
+                  number: 80
+          # Default Path (Apache)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: apache-svc
+                port:
+                  number: 80

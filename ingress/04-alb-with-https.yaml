@@ -1,0 +1,63 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-alb-ingress
+  namespace: prod-apps
+  annotations:
+    # --- 05. THIS is added for SHARED ALB SETTINGS so that same LB can be used across---
+    alb.ingress.kubernetes.io/group.name: "ak-shared-alb-test"
+    alb.ingress.kubernetes.io/group.order: "1"
+
+    # Standard Settings
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /
+
+    # --- NEW HTTPS SETTINGS ---
+    # 1. Attach the Certificate (Your specific ARN)
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:985798501832:certificate/f02e4212-baa2-4f31-86a3-412941e5bd78
+
+    # 2. Open Port 443 (HTTPS) alongside Port 80
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+
+    # 3. Force HTTP users to switch to HTTPS automatically
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+
+spec:
+  ingressClassName: alb
+  rules:
+    # Portfolio
+    - host: portfolio.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ak-portfolio-svc
+                port:
+                  number: 80
+
+    # Raindrops
+    - host: raindrops.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: raindrops-svc
+                port:
+                  number: 80
+
+    # Apache (WWW)
+    - host: www.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: apache-svc
+                port:
+                  number: 80

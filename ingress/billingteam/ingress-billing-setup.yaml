@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: billing-ingress
+  namespace: billing
+  annotations:
+    # 1. Join the Group
+    alb.ingress.kubernetes.io/group.name: "ak-shared-alb-test"
+    alb.ingress.kubernetes.io/group.order: "20"  # Low priority
+    
+    # 2. Match the Target Type (CRITICAL)
+    alb.ingress.kubernetes.io/target-type: ip
+    
+    # 3. Request HTTPS Access (CRITICAL)
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+
+spec:
+  ingressClassName: alb
+  rules:
+    - host: billing.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: billing-svc
+                port:
+                  number: 80

@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-ingress
+  namespace: prod-apps
+  # Annotation removed for best practice
+spec:
+  ingressClassName: nginx
+  rules:
+  # 1. Portfolio
+  - host: portfolio.mrprawns.monster  # <--- UPDATED to your real domain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ak-portfolio-svc
+            port:
+              number: 80
+  
+  # 2. Raindrops
+  - host: raindrops.mrprawns.monster  # <--- UPDATED
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: raindrops-svc
+            port:
+              number: 80
+
+  # 3. Apache (WWW)
+  - host: www.mrprawns.monster        # <--- UPDATED
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: apache-svc
+            port:
+              number: 80

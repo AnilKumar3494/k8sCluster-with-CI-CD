@@ -1,0 +1,43 @@
+# Load Balancer for Portfolio
+apiVersion: v1
+kind: Service
+metadata:
+  name: ak-portfolio-lb
+  namespace: prod-apps
+spec:
+  type: LoadBalancer # <--- Asking AWS for hardware
+  selector:
+    app: ak-portfolio # <--- Still pointing to the same Pods
+  ports:
+    - port: 80 # The Load Balancer listens on port 80
+      targetPort: 80 # The Container listens on port 80
+
+---
+# Load Balancer for Raindrops
+apiVersion: v1
+kind: Service
+metadata:
+  name: raindrops-lb
+  namespace: prod-apps
+spec:
+  type: LoadBalancer
+  selector:
+    app: raindrops
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# Load Balancer for Apache
+apiVersion: v1
+kind: Service
+metadata:
+  name: apache-lb
+  namespace: prod-apps
+spec:
+  type: LoadBalancer
+  selector:
+    app: apache
+  ports:
+    - port: 80
+      targetPort: 80

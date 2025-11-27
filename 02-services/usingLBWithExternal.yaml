@@ -1,0 +1,49 @@
+# Load Balancer for Portfolio
+apiVersion: v1
+kind: Service
+metadata:
+  name: ak-portfolio-lb
+  namespace: prod-apps
+  annotations: # <--- NEW SECTION
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  selector:
+    app: ak-portfolio
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# Load Balancer for Raindrops
+apiVersion: v1
+kind: Service
+metadata:
+  name: raindrops-lb
+  namespace: prod-apps
+  annotations: # <--- NEW SECTION
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  selector:
+    app: raindrops
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# Load Balancer for Apache
+apiVersion: v1
+kind: Service
+metadata:
+  name: apache-lb
+  namespace: prod-apps
+  annotations: # <--- NEW SECTION
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  selector:
+    app: apache
+  ports:
+    - port: 80
+      targetPort: 80

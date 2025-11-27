@@ -1,0 +1,49 @@
+#this will have 3 services - namespace, deployment and services
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: billing
+---
+# The Billing Dashboard App
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-dashboard
+  namespace: billing      # <--- Billing Namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing
+  template:
+    metadata:
+      labels:
+        app: billing
+    spec:
+      containers:
+      - name: billing-container
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        lifecycle:
+          postStart:
+            exec:
+              command: 
+              - /bin/sh
+              - -c
+              - "echo '<h1 style=\"color:blue\">Secure Billing Dashboard</h1><p>Authorized Personnel Only</p>' > /usr/share/nginx/html/index.html"
+---
+# The Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-svc
+  namespace: billing
+spec:
+  type: ClusterIP
+  selector:
+    app: billing
+  ports:
+    - port: 80
+      targetPort: 80

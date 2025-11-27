@@ -1,0 +1,47 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-alb-ingress
+  namespace: prod-apps
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /
+spec:
+  ingressClassName: alb
+  rules:
+    # Rule 1: Portfolio Subdomain
+    - host: portfolio.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ak-portfolio-svc
+                port:
+                  number: 80
+
+    # Rule 2: Raindrops Subdomain
+    - host: raindrops.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: raindrops-svc
+                port:
+                  number: 80
+
+    # Rule 3: Main Domain (Apache)
+    - host: www.mrprawns.monster
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: apache-svc
+                port:
+                  number: 80

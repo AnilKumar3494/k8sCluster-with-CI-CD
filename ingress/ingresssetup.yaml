@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-apps
+---
+# --- Portfolio App ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ak-portfolio
+  namespace: prod-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ak-portfolio
+  template:
+    metadata:
+      labels:
+        app: ak-portfolio
+    spec:
+      containers:
+      - name: portfolio
+        image: anil3494/ak-portfolio:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ak-portfolio-svc
+  namespace: prod-apps
+spec:
+  type: ClusterIP
+  selector:
+    app: ak-portfolio
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# --- Raindrops App ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: raindrops
+  namespace: prod-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: raindrops
+  template:
+    metadata:
+      labels:
+        app: raindrops
+    spec:
+      containers:
+      - name: raindrops
+        image: anil3494/raindrop-restaurant:12
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: raindrops-svc
+  namespace: prod-apps
+spec:
+  type: ClusterIP
+  selector:
+    app: raindrops
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# --- Apache App (Root) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apache
+  namespace: prod-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      labels:
+        app: apache
+    spec:
+      containers:
+      - name: apache
+        image: httpd:alpine
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apache-svc
+  namespace: prod-apps
+spec:
+  type: ClusterIP
+  selector:
+    app: apache
+  ports:
+    - port: 80
+      targetPort: 80

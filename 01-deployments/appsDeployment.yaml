@@ -1,0 +1,67 @@
+# App 1: AK Portfolio
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ak-portfolio-deploy
+  namespace: prod-apps # <--- Puts it in our custom namespace
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ak-portfolio # <--- The ID tag
+  template:
+    metadata:
+      labels:
+        app: ak-portfolio # <--- Stamping the Pods with the ID
+    spec:
+      containers:
+        - name: portfolio-container
+          image: anil3494/ak-portfolio:latest
+          ports:
+            - containerPort: 80
+
+---
+# App 2: Raindrops Restaurant
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: raindrops-deploy
+  namespace: prod-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: raindrops
+  template:
+    metadata:
+      labels:
+        app: raindrops
+    spec:
+      containers:
+        - name: raindrops-container
+          image: anil3494/raindrop-restaurant:12
+          ports:
+            - containerPort: 80
+
+---
+# App 3: Apache Web Server (Simple Test)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apache-deploy
+  namespace: prod-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      labels:
+        app: apache
+    spec:
+      containers:
+        - name: apache-container
+          image: httpd:alpine
+          ports:
+            - containerPort: 80

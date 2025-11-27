@@ -1,0 +1,46 @@
+# 1. The Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: marketing
+---
+# 2. The App (Just a simple Nginx with custom HTML)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marketing-blog
+  namespace: marketing     # <--- Different Namespace!
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blog
+  template:
+    metadata:
+      labels:
+        app: blog
+    spec:
+      containers:
+      - name: blog
+        image: ghost:5-alpine
+        ports:
+        - containerPort: 2368
+        env:
+        # This tells Ghost it's running in dev mode, useful for testing
+        - name: NODE_ENV
+          value: development
+
+---
+# 3. The Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: blog-svc
+  namespace: marketing
+spec:
+  type: ClusterIP
+  selector:
+    app: blog
+  ports:
+    - port: 80
+      targetPort: 2368
